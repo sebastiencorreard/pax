@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 import bcrypt
-from jose import jwt
+import jwt
 
 from config import settings
 

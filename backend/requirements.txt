@@ -27,9 +27,13 @@ redis==8.2.0
 celery==5.7.0
 
 # Auth (JWT + Keycloak)
-# `python-jose` 3.3.0 portait PYSEC-2024-232/233 (confusion d'algorithme et DoS
-# JWE) — sur le chemin de vérification des JWT, donc de l'authentification.
-python-jose[cryptography]==3.5.0
+# PyJWT remplace `python-jose` (2026-12-16) : quasiment plus maintenu, il a
+# porté PYSEC-2024-232/233 puis PYSEC-2026-4298 (clé publique DER acceptée
+# comme secret HMAC), ce dernier sans version corrective. Il tirait aussi
+# `ecdsa`, dont l'avis PYSEC-2026-1325 ne se refermera jamais. PAX ne fait que
+# du HS256 : PyJWT n'a besoin d'aucune dépendance pour cela.
+PyJWT==2.15.1
+# Plus importé par PAX depuis le retrait de `python-jose[cryptography]`.
 cryptography>=50.0.2
 # passlib n'a plus de version depuis 2020 et sa détection de backend appelle
 # bcrypt avec un mot de passe de plus de 72 octets — ce que la 5.0 refuse. Le

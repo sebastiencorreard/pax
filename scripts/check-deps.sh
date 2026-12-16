@@ -16,13 +16,9 @@ statut=0
 # Avis écartés, avec leur raison. À garder synchronisé avec
 # `.github/workflows/dependencies.yml`, et à revoir si le contexte change.
 #
-# PYSEC-2026-1325 — `ecdsa`, attaque temporelle Minerva sur P-256. Le projet
-# amont considère les canaux auxiliaires hors périmètre : « there is no planned
-# fix », donc l'avis ne se refermera jamais. Non atteignable ici : PAX signe et
-# vérifie ses JWT en HS256 (`config.py:algorithm`, `core/security.py` qui
-# restreint `algorithms` au décodage), si bien qu'aucune opération ECDSA n'est
-# exercée. `ecdsa` n'est là que comme dépendance transitive de `python-jose`.
-IGNORES=(--ignore-vuln PYSEC-2026-1325)
+# Aucun pour l'instant. PYSEC-2026-1325 (`ecdsa`) l'a été jusqu'au
+# 2026-12-16 : `ecdsa` ne venait que de `python-jose`, remplacé par PyJWT.
+IGNORES=()
 
 titre() { printf '\n\033[1m── %s ─────────────────────────────\033[0m\n' "$1"; }
 
