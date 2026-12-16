@@ -87,9 +87,22 @@ Backend minor/patch updates are **grouped into one PR** on purpose: FastAPI pins
 starlette and pydantic follows FastAPI, so split PRs could never be green.
 `nuxt` / `pinia` / `@vueuse` majors are ignored — migrations, not upgrades.
 
-`PYSEC-2026-1325` (`ecdsa`, Minerva timing attack on P-256) is ignored in both,
-with its rationale: upstream considers side channels out of scope, so it will
-never close, and it is unreachable while JWTs are HS256 (`config.py:algorithm`,
-`core/security.py` restricting `algorithms` on decode). **Re-enable it if the
-project ever moves to ES256.**
+No advisory is ignored. `PYSEC-2026-1325` (`ecdsa`, Minerva) was, until
+2026-12-16: unfixable upstream, unreachable under HS256. Then
+`python-jose` — the only thing pulling `ecdsa` — got PYSEC-2026-4298, again
+with no fix release, and CI stayed red ten weeks unnoticed. It was replaced by
+**PyJWT**, which needs nothing extra for HS256. Lesson: an unmaintained
+dependency accumulates ignores; replace it rather than adding a second one.
 
+**`overrides.tar` in `frontend/package.json`** (2026-12-16) — JSON takes no
+comment, so it lives here. Every `tar` 7.x carries advisories (`<=8.0.1`), and
+`@mapbox/node-pre-gyp` 2.0.3 (via nuxt → nitropack → `@vercel/nft`) pins
+`^7.4.0`, so there is no fix upstream. Forced to `^8.1.9`; the prod build
+(`--target prod`, the only place nft runs) passes. **Remove it once
+node-pre-gyp accepts tar 8.**
+
+`npm audit fix` is not the tool for such a case: it rewrote ~2 000 lockfile
+lines, dropped 12 `libc` fields, and left the audit red. Fix the offending
+package by name (`npm update <pkg> --package-lock-only`, or an override), then
+check that the lock diff stays small and `git diff package-lock.json | grep -c
+'^-\s*"libc"'` is 0.
